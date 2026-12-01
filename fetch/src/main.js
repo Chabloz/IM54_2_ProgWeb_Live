@@ -9,17 +9,15 @@
 //   return client;
 // }
 
+// loadClient(17).then(client => console.log(client));
+// loadClient(18).then(client => console.log(client));
+// loadClient(19).then(client => console.log(client));
+// console.log('test');
+
 import { loadJson } from "./utils/fetch";
 import { cloneTemplate, delegateOn, getNode } from "./utils/dom";
 
 const planetsUrl = {};
-
-delegateOn('#movies', '.btn-planets', 'click', (btn) =>  {
-  const id = btn.dataset.id;
-  const urls = planetsUrl[id];
-  console.log(urls);
-  showLoader();
-})
 
 function makeDomMovies(movies) {
   for (const movie of movies) {
@@ -42,12 +40,14 @@ function showLoader() {
   getNode('#fetch-loader').removeAttribute('hidden');
 }
 
-// loadClient(17).then(client => console.log(client));
-// loadClient(18).then(client => console.log(client));
-// loadClient(19).then(client => console.log(client));
-// console.log('test');
-
 const movies = await loadJson('https://swapi.dev/api/films/');
 makeDomMovies(movies.results);
 hideLoader();
+
+delegateOn('#movies', '.btn-planets', 'click', (btn) =>  {
+  const id = btn.dataset.id;
+  const urls = planetsUrl[id];
+  console.log(urls);
+  showLoader();
+})
 
