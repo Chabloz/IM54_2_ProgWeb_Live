@@ -27,7 +27,7 @@ function makeDomMovies(movies) {
     const title = movie.title;
     // Save all planets urls for later use in a global state
     planetsUrl[movie.episode_id] = movie.planets;
-    // Save data on the bnt for later use
+    // Save data on the btn for later use
     getNode('.btn-planets', tmpl).dataset.id = movie.episode_id;
     getNode('.movie-name', tmpl).textContent = title;
     getNode("#movies").append(tmpl);
