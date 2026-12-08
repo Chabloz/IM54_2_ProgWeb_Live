@@ -1,21 +1,15 @@
-// fetch('https://chabloz.eu/sw/info.php?id=18')
-//   .then(resp => resp.json())
-//   .then(client => console.log(client));
-// console.log('test');
-//
-// async function loadClient(id) {
-//   const resp = await fetch('https://chabloz.eu/sw/info.php?id=' + id);
-//   const client = await resp.json();
-//   return client;
-// }
+import { loadJson, loadJsonUrls } from "./utils/fetch";
+import { cloneTemplate, delegateOn, getNode, getNodes } from "./utils/dom";
+import { postJson } from './utils/fetch2';
 
-// loadClient(17).then(client => console.log(client));
-// loadClient(18).then(client => console.log(client));
-// loadClient(19).then(client => console.log(client));
-// console.log('test');
-
-import { loadJson } from "./utils/fetch";
-import { cloneTemplate, delegateOn, getNode } from "./utils/dom";
+try {
+  const result = await postJson('https://poll.onivers.com/api/polls/1/vote', {
+    "clientId": "e6a94150-9fe5-4cae-a76b-ea93a0eb282f",
+    "optionId": 1
+  });
+} catch (e) {
+  console.log(e.status == 409 ? 'erreur double vote' : 'autre erreur inconnue');
+}
 
 const planetsUrl = {};
 
@@ -40,14 +34,37 @@ function showLoader() {
   getNode('#fetch-loader').removeAttribute('hidden');
 }
 
+function makeDomPlanets(planets, movieDom) {
+  const planetsDom = [];
+  for (const planet of planets) {
+    const tmpl = cloneTemplate('#planet-template');
+    getNode('.planet-name', tmpl).textContent = planet.name;
+    getNode('.planet-climate', tmpl).textContent = planet.climate;
+    getNode('.planet-diameter', tmpl).textContent = planet.diameter;
+    planetsDom.push(tmpl);
+  }
+  getNode('.planets', movieDom).replaceChildren(...planetsDom);
+}
+
+function togglePlanets(movieDom) {
+  const planetsDom = getNode('.planets', movieDom);
+  planetsDom.hidden = !planetsDom.hidden;
+}
+
+delegateOn('#movies', '.btn-planets', 'click', async (btn) =>  {
+  const id = btn.dataset.id;
+  const urls = planetsUrl[id];
+  const movie = btn.closest('.movie');
+  if (getNodes('.planet', movie).length > 0) {
+    return togglePlanets(movie);
+  }
+  showLoader();
+  const planets = await loadJsonUrls(urls);
+  makeDomPlanets(planets, movie);
+  hideLoader();
+});
+
 const movies = await loadJson('https://swapi.dev/api/films/');
 makeDomMovies(movies.results);
 hideLoader();
-
-delegateOn('#movies', '.btn-planets', 'click', (btn) =>  {
-  const id = btn.dataset.id;
-  const urls = planetsUrl[id];
-  console.log(urls);
-  showLoader();
-})
 
